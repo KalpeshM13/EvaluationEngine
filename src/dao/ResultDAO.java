@@ -13,7 +13,6 @@ public class ResultDAO {
 
     public List<ExamResult> getAllResults() {
         List<ExamResult> results = new ArrayList<>();
-        // Join with Users table to get the student username
         String sql = "SELECT r.*, u.username as student_name FROM Exam_Results r " +
                      "JOIN Users u ON r.user_id = u.user_id ORDER BY r.exam_date DESC";
 

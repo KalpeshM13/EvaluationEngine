@@ -19,19 +19,17 @@ public class LoginFrame extends JFrame {
         authController = new AuthController();
         
         setTitle("Evaluation Engine - Login");
-        setSize(1024, 768); // PRD fixed resolution
+        setSize(1024, 768);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null); // Center on screen
-        getContentPane().setBackground(ThemeManager.CANVAS_GRAY); // Set gray background
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(ThemeManager.CANVAS_GRAY);
         
         initUI();
     }
     
     private void initUI() {
-        // Base layout to center the card
         setLayout(new GridBagLayout());
         
-        // The Login Card (Pure White)
         JPanel cardPanel = new JPanel(new GridBagLayout());
         cardPanel.setBackground(ThemeManager.PURE_WHITE);
         cardPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -94,12 +92,9 @@ public class LoginFrame extends JFrame {
         gbc.insets = new Insets(10, 10, 10, 10);
         cardPanel.add(lblMessage, gbc);
         
-        // Add Action Listener for Login
         btnLogin.addActionListener(this::handleLogin);
-        // Map Enter key to Login Button
         getRootPane().setDefaultButton(btnLogin);
 
-        // Add the card to the main background
         add(cardPanel);
     }
 
@@ -116,10 +111,10 @@ public class LoginFrame extends JFrame {
         User authenticatedUser = authController.login(username, password);
 
         if (authenticatedUser != null) {
-            lblMessage.setForeground(new Color(5, 150, 105)); // Emerald Green
+            lblMessage.setForeground(new Color(5, 150, 105));
             lblMessage.setText("Login Successful! Authenticating...");
             
-            // Route based on role
+
             if ("ADMIN".equalsIgnoreCase(authenticatedUser.getRole())) {
                 new AdminDashboard(authenticatedUser).setVisible(true);
                 this.dispose();

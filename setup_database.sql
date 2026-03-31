@@ -29,15 +29,3 @@ CREATE TABLE IF NOT EXISTS Exam_Results (
     exam_date       DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
-
--- Insert Default Admin User
--- Password is 'admin123', hashed with SHA-256: 
--- SHA-256('admin123') = 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
-INSERT IGNORE INTO Users (username, password_hash, role) 
-VALUES ('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'ADMIN');
-
--- Insert Default Student User
--- Password is 'student123', hashed with SHA-256: 
--- SHA-256('student123') = 7d60da99bd00ef72dc350f968bd0dcba8d7c1775f0a0e5b7c7b89ee0f01de534
-INSERT IGNORE INTO Users (username, password_hash, role) 
-VALUES ('student', '7d60da99bd00ef72dc350f968bd0dcba8d7c1775f0a0e5b7c7b89ee0f01de534', 'STUDENT');

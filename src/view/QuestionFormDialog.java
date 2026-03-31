@@ -101,7 +101,6 @@ public class QuestionFormDialog extends JDialog {
         gbc.insets = new Insets(20, 10, 10, 10);
         panel.add(buttonPanel, gbc);
 
-        // Wrapping it inside another panel to give the CanvasGray border effect
         JPanel wrapper = new JPanel(new GridBagLayout());
         wrapper.setBackground(ThemeManager.CANVAS_GRAY);
         wrapper.add(panel);

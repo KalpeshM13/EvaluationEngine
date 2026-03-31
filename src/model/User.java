@@ -4,7 +4,7 @@ public class User {
     private int userId;
     private String username;
     private String passwordHash;
-    private String role; // "ADMIN" or "STUDENT"
+    private String role;
 
     public User(int userId, String username, String passwordHash, String role) {
         this.userId = userId;

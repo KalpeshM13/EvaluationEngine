@@ -7,7 +7,7 @@ public class Question {
     private String optB;
     private String optC;
     private String optD;
-    private String correctOption; // 'A', 'B', 'C', or 'D'
+    private String correctOption;
 
     public Question(int qId, String questionText, String optA, String optB, String optC, String optD, String correctOption) {
         this.qId = qId;
