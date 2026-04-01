@@ -106,7 +106,7 @@ public class AdminDashboard extends JFrame {
         btnEdit.addActionListener(e -> {
             int selectedRow = questionsTable.getSelectedRow();
             if (selectedRow >= 0) {
-                int qId = (int) questionsModel.getValueAt(selectedRow, 0);
+                int qId = (int) questionsModel.getValueAt(selectedRow, 7);
                 String text = (String) questionsModel.getValueAt(selectedRow, 1);
                 String a = (String) questionsModel.getValueAt(selectedRow, 2);
                 String b = (String) questionsModel.getValueAt(selectedRow, 3);
@@ -126,7 +126,7 @@ public class AdminDashboard extends JFrame {
         btnDelete.addActionListener(e -> {
             int selectedRow = questionsTable.getSelectedRow();
             if (selectedRow >= 0) {
-                int qId = (int) questionsModel.getValueAt(selectedRow, 0);
+                int qId = (int) questionsModel.getValueAt(selectedRow, 7);
                 int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete this question?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
                     questionDAO.deleteQuestion(qId);
@@ -142,7 +142,7 @@ public class AdminDashboard extends JFrame {
         toolbar.add(btnDelete);
         panel.add(toolbar, BorderLayout.NORTH);
 
-        String[] columnNames = {"ID", "Question", "Option A", "Option B", "Option C", "Option D", "Correct"};
+        String[] columnNames = {"Sr. No.", "Question", "Option A", "Option B", "Option C", "Option D", "Correct", "q_id"};
         questionsModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -152,6 +152,10 @@ public class AdminDashboard extends JFrame {
         
         questionsTable.getColumnModel().getColumn(0).setPreferredWidth(50);
         questionsTable.getColumnModel().getColumn(1).setPreferredWidth(300);
+        // Hide the real q_id column
+        questionsTable.getColumnModel().getColumn(7).setMinWidth(0);
+        questionsTable.getColumnModel().getColumn(7).setMaxWidth(0);
+        questionsTable.getColumnModel().getColumn(7).setWidth(0);
 
         JScrollPane scrollPane = new JScrollPane(questionsTable);
         scrollPane.setBorder(BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1));
@@ -243,9 +247,10 @@ public class AdminDashboard extends JFrame {
     private void loadQuestions() {
         questionsModel.setRowCount(0);
         List<Question> list = questionDAO.getAllQuestions();
+        int srNo = 1;
         for (Question q : list) {
             questionsModel.addRow(new Object[]{
-                q.getqId(), q.getQuestionText(), q.getOptA(), q.getOptB(), q.getOptC(), q.getOptD(), q.getCorrectOption()
+                srNo++, q.getQuestionText(), q.getOptA(), q.getOptB(), q.getOptC(), q.getOptD(), q.getCorrectOption(), q.getqId()
             });
         }
     }

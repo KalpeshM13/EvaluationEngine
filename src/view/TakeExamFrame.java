@@ -35,9 +35,8 @@ public class TakeExamFrame extends JFrame {
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(ThemeManager.PURE_WHITE);
         headerPanel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 0, 1, 0, ThemeManager.NEUTRAL_GRAY),
-            new EmptyBorder(15, 30, 15, 30)
-        ));
+                BorderFactory.createMatteBorder(0, 0, 1, 0, ThemeManager.NEUTRAL_GRAY),
+                new EmptyBorder(15, 30, 15, 30)));
 
         JLabel lblTitle = new JLabel("Exam in Progress - Good Luck!");
         lblTitle.setFont(ThemeManager.FONT_H1);
@@ -53,14 +52,13 @@ public class TakeExamFrame extends JFrame {
         // Generate Qs dynamically
         for (int i = 0; i < questions.size(); i++) {
             Question q = questions.get(i);
-            
+
             JPanel qPanel = new JPanel(new BorderLayout());
             qPanel.setBackground(ThemeManager.PURE_WHITE);
             qPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1),
-                new EmptyBorder(15, 15, 15, 15)
-            ));
-            qPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+                    BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1),
+                    new EmptyBorder(15, 15, 15, 15)));
+            qPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
 
             JLabel lblQText = new JLabel("Q" + (i + 1) + ". " + q.getQuestionText());
             lblQText.setFont(new Font("Segoe UI", Font.BOLD, 16));
@@ -91,7 +89,7 @@ public class TakeExamFrame extends JFrame {
             optionsPanel.add(optD);
 
             qPanel.add(optionsPanel, BorderLayout.CENTER);
-            
+
             contentPanel.add(qPanel);
             contentPanel.add(Box.createRigidArea(new Dimension(0, 15)));
         }
@@ -122,7 +120,7 @@ public class TakeExamFrame extends JFrame {
 
     private void handleSubmit() {
         int score = 0;
-        
+
         for (int i = 0; i < questions.size(); i++) {
             ButtonGroup bg = buttonGroups.get(i);
             ButtonModel selection = bg.getSelection();
@@ -134,19 +132,19 @@ public class TakeExamFrame extends JFrame {
             }
         }
 
-        int response = JOptionPane.showConfirmDialog(this, 
-            "Are you sure you want to finalize and submit your exam?", 
-            "Confirm Submission", 
-            JOptionPane.YES_NO_OPTION);
+        int response = JOptionPane.showConfirmDialog(this,
+                "Are you sure you want to finalize and submit your exam?",
+                "Confirm Submission",
+                JOptionPane.YES_NO_OPTION);
 
         if (response == JOptionPane.YES_OPTION) {
             new ResultDAO().saveResult(student.getUserId(), score, questions.size());
-            
-            JOptionPane.showMessageDialog(this, 
-                "Exam submitted successfully!\nYour Score: " + score + " / " + questions.size(), 
-                "Result", 
-                JOptionPane.INFORMATION_MESSAGE);
-            
+
+            JOptionPane.showMessageDialog(this,
+                    "Exam submitted successfully!\nYour Score: " + score + " / " + questions.size(),
+                    "Result",
+                    JOptionPane.INFORMATION_MESSAGE);
+
             new StudentDashboard(student).setVisible(true);
             dispose();
         }
