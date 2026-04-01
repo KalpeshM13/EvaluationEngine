@@ -6,8 +6,8 @@ import java.sql.SQLException;
 
 public class DBConnection {
     private static final String URL = "jdbc:mysql://localhost:3306/evaluation_engine";
-    private static final String USER = "[ROOT]";
-    private static final String PASSWORD = "[PASSWORD]";
+    private static final String USER = "KalpeshMore";
+    private static final String PASSWORD = "KalpesHM13";
 
     private static Connection connection = null;
 

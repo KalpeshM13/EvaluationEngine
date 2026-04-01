@@ -35,4 +35,19 @@ public class ResultDAO {
         }
         return results;
     }
+
+    public void saveResult(int userId, int score, int totalQuestions) {
+        String sql = "INSERT INTO Exam_Results (user_id, score, total_questions) VALUES (?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection();
+             java.sql.PreparedStatement stmt = conn.prepareStatement(sql)) {
+             
+            stmt.setInt(1, userId);
+            stmt.setInt(2, score);
+            stmt.setInt(3, totalQuestions);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 }

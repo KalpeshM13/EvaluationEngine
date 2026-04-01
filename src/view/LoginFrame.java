@@ -11,6 +11,7 @@ public class LoginFrame extends JFrame {
     private JTextField txtUsername;
     private JPasswordField txtPassword;
     private JButton btnLogin;
+    private JButton btnSignUp;
     private JLabel lblMessage;
     
     private AuthController authController;
@@ -76,12 +77,21 @@ public class LoginFrame extends JFrame {
         gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
         cardPanel.add(txtPassword, gbc);
 
-        // Login Button
+        // Buttons Panel
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        btnPanel.setBackground(ThemeManager.PURE_WHITE);
+
         btnLogin = new JButton("Secure Login");
         ThemeManager.stylePrimaryButton(btnLogin);
+        btnPanel.add(btnLogin);
+
+        btnSignUp = new JButton("Sign Up");
+        ThemeManager.styleSecondaryButton(btnSignUp);
+        btnPanel.add(btnSignUp);
+
         gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
-        gbc.insets = new Insets(25, 10, 10, 10); // Extra top margin
-        cardPanel.add(btnLogin, gbc);
+        gbc.insets = new Insets(25, 10, 10, 10);
+        cardPanel.add(btnPanel, gbc);
         
         // Message Label
         lblMessage = new JLabel("");
@@ -93,9 +103,31 @@ public class LoginFrame extends JFrame {
         cardPanel.add(lblMessage, gbc);
         
         btnLogin.addActionListener(this::handleLogin);
+        btnSignUp.addActionListener(this::handleSignUp);
         getRootPane().setDefaultButton(btnLogin);
 
         add(cardPanel);
+    }
+
+    private void handleSignUp(ActionEvent e) {
+        String username = txtUsername.getText();
+        String password = new String(txtPassword.getPassword());
+        
+        if (username.isEmpty() || password.isEmpty()) {
+            lblMessage.setForeground(ThemeManager.CRIMSON_RED);
+            lblMessage.setText("Please enter username and password to sign up.");
+            return;
+        }
+
+        String result = authController.registerUser(username, password);
+        if ("Success".equals(result)) {
+            lblMessage.setForeground(new Color(5, 150, 105));
+            lblMessage.setText("Sign up successful! You can now log in.");
+            txtPassword.setText("");
+        } else {
+            lblMessage.setForeground(ThemeManager.CRIMSON_RED);
+            lblMessage.setText(result);
+        }
     }
 
     private void handleLogin(ActionEvent e) {
@@ -119,7 +151,8 @@ public class LoginFrame extends JFrame {
                 new AdminDashboard(authenticatedUser).setVisible(true);
                 this.dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Welcome Student!\n(Student Dashboard goes here)");
+                new StudentDashboard(authenticatedUser).setVisible(true);
+                this.dispose();
             }
             
         } else {

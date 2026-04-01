@@ -24,7 +24,7 @@ public class QuestionFormDialog extends JDialog {
         this.questionToEdit = questionToEdit;
         this.questionDAO = new QuestionDAO();
 
-        setSize(550, 450);
+        setSize(700, 550);
         setLocationRelativeTo(parent);
         getContentPane().setBackground(ThemeManager.CANVAS_GRAY);
         

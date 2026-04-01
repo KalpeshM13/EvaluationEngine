@@ -73,4 +73,25 @@ public class UserDAO {
             e.printStackTrace();
         }
     }
+
+    public boolean createUser(String username, String rawPassword, String role) {
+        String sql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)";
+        String hashedPass = PasswordUtil.hashPassword(rawPassword);
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, username);
+            stmt.setString(2, hashedPass);
+            stmt.setString(3, role.toUpperCase());
+            
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+            
+        } catch (SQLException e) {
+            System.err.println("Database error during user creation: " + e.getMessage());
+            // It could be a unique constraint violation (username already exists)
+            return false;
+        }
+    }
 }

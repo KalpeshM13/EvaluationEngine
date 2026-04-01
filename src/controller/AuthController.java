@@ -17,4 +17,12 @@ public class AuthController {
         }
         return userDAO.authenticateUser(username, password);
     }
+
+    public String registerUser(String username, String password) {
+        if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
+            return "Username and password cannot be empty.";
+        }
+        boolean success = userDAO.createUser(username.trim(), password, "STUDENT");
+        return success ? "Success" : "Username already exists or database error.";
+    }
 }
