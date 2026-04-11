@@ -9,23 +9,37 @@ CREATE TABLE IF NOT EXISTS Users (
     role           ENUM('ADMIN', 'STUDENT') NOT NULL
 );
 
--- 2. Questions Table
+-- 2. Tests Table
+CREATE TABLE IF NOT EXISTS Tests (
+    test_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    duration_minutes INT NOT NULL
+);
+
+-- Insert a default test so existing code doesn't fail constraint 
+INSERT IGNORE INTO Tests (test_id, title, duration_minutes) VALUES (1, 'Default Exam Test', 30);
+
+-- 3. Questions Table
 CREATE TABLE IF NOT EXISTS Questions (
     q_id           INT PRIMARY KEY AUTO_INCREMENT,
+    test_id        INT NOT NULL DEFAULT 1,
     question_text  TEXT         NOT NULL,
     opt_a          VARCHAR(255) NOT NULL,
     opt_b          VARCHAR(255) NOT NULL,
     opt_c          VARCHAR(255) NOT NULL,
     opt_d          VARCHAR(255) NOT NULL,
-    correct_option CHAR(1)      NOT NULL
+    correct_option CHAR(1)      NOT NULL,
+    FOREIGN KEY (test_id) REFERENCES Tests(test_id) ON DELETE CASCADE
 );
 
--- 3. Exam Results Table
+-- 4. Exam Results Table
 CREATE TABLE IF NOT EXISTS Exam_Results (
     result_id       INT PRIMARY KEY AUTO_INCREMENT,
     user_id         INT  NOT NULL,
+    test_id         INT  NOT NULL DEFAULT 1,
     score           INT  NOT NULL,
     total_questions INT  NOT NULL,
     exam_date       DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (test_id) REFERENCES Tests(test_id) ON DELETE CASCADE
 );
