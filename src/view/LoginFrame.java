@@ -42,7 +42,7 @@ public class LoginFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Title
-        JLabel lblTitle = new JLabel("Candidate Login");
+        JLabel lblTitle = new JLabel("User Login");
         lblTitle.setFont(ThemeManager.FONT_H1);
         lblTitle.setForeground(ThemeManager.INK_BLACK);
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);

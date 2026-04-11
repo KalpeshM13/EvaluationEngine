@@ -45,6 +45,7 @@ To set up your environment, simply run the `setup_database.sql` script which ini
 
 ## Getting Started
 
-1. **Database Initialization:** Run the `setup_database.sql` file in your preferred SQL client. Update your database connection strings in the respective DAOs or config utility as necessary.
-2. **Build the Project:** Ensure that all dependencies (like MySQL Connector/J) in the `lib` directory are included in your `.classpath`.
-3. **Run the App:** Execute the main entry point to start the Java Swing application.
+1. **Database Initialization:** Run the `setup_database.sql` file in your preferred SQL client to ensure the database is set up correctly.
+2. **Configure Database Credentials:** Enter your MySQL database credentials (username and password) in the `src/util/DBConnection.java` file.
+3. **Build the Project:** Ensure that all dependencies (like MySQL Connector/J) in the `lib` directory are included in your `.classpath`.
+4. **Run the App:** Execute the main entry point to start the Java Swing application.
