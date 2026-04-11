@@ -55,32 +55,65 @@ public class StudentDashboard extends JFrame {
         add(headerPanel, BorderLayout.NORTH);
 
         // Main Content
-        JPanel mainPanel = new JPanel(new GridBagLayout());
+        JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(ThemeManager.CANVAS_GRAY);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        JLabel lblComingSoon = new JLabel("To take your exam, press the button below.");
-        lblComingSoon.setFont(ThemeManager.FONT_H1);
-        lblComingSoon.setForeground(ThemeManager.SLATE_GRAY);
+        JLabel lblInstruction = new JLabel("Select a Test to start:");
+        lblInstruction.setFont(ThemeManager.FONT_H1);
+        lblInstruction.setForeground(ThemeManager.SLATE_GRAY);
+        lblInstruction.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        mainPanel.add(lblInstruction, BorderLayout.NORTH);
+        
+        java.util.List<model.Test> packages = new dao.TestDAO().getAllTests();
+        String[] columnNames = {"Test ID", "Title", "Duration (Mins)"};
+        javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(columnNames, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) { return false; }
+        };
+        
+        for (model.Test p : packages) {
+            model.addRow(new Object[]{p.getPackageId(), p.getTitle(), p.getDurationMinutes()});
+        }
+
+        JTable table = new JTable(model);
+        ThemeManager.styleTable(table);
+        table.getColumnModel().getColumn(0).setPreferredWidth(80);
+        table.getColumnModel().getColumn(0).setMaxWidth(120);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBorder(BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1));
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bottomPanel.setBackground(ThemeManager.CANVAS_GRAY);
         
         JButton btnStart = new JButton("Start Exam");
         ThemeManager.stylePrimaryButton(btnStart);
         btnStart.setPreferredSize(new Dimension(200, 50));
         btnStart.addActionListener(e -> {
-            java.util.List<model.Question> questions = new dao.QuestionDAO().getAllQuestions();
-            if (questions.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "No exam available at this moment. Please check back later.");
+            int selectedRow = table.getSelectedRow();
+            if (selectedRow >= 0) {
+                int testId = (int) model.getValueAt(selectedRow, 0);
+                String title = (String) model.getValueAt(selectedRow, 1);
+                int duration = (int) model.getValueAt(selectedRow, 2);
+                
+                model.Test selectedTest = new model.Test(testId, title, duration);
+
+                java.util.List<model.Question> questions = new dao.QuestionDAO().getQuestionsForTest(testId);
+                if (questions.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "This test has no questions. Please contact an admin.");
+                } else {
+                    new TakeExamFrame(student, selectedTest, questions).setVisible(true);
+                    dispose();
+                }
             } else {
-                new TakeExamFrame(student, questions).setVisible(true);
-                dispose();
+                JOptionPane.showMessageDialog(this, "Please select an exam package to start.");
             }
         });
         
-        mainPanel.add(lblComingSoon);
-        
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 1;
-        gbc.insets = new Insets(20, 0, 0, 0);
-        mainPanel.add(btnStart, gbc);
+        bottomPanel.add(btnStart);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
         
         add(mainPanel, BorderLayout.CENTER);
     }

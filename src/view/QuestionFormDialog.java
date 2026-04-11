@@ -17,11 +17,13 @@ public class QuestionFormDialog extends JDialog {
     
     private Question questionToEdit;
     private QuestionDAO questionDAO;
+    private int currentTestId;
     private boolean saved = false;
 
-    public QuestionFormDialog(JFrame parent, Question questionToEdit) {
+    public QuestionFormDialog(JFrame parent, Question questionToEdit, int currentTestId) {
         super(parent, questionToEdit == null ? "Add Question" : "Edit Question", true);
         this.questionToEdit = questionToEdit;
+        this.currentTestId = currentTestId;
         this.questionDAO = new QuestionDAO();
 
         setSize(700, 550);
@@ -144,7 +146,7 @@ public class QuestionFormDialog extends JDialog {
         String correct = (String) cbCorrectOption.getSelectedItem();
 
         if (questionToEdit == null) {
-            Question newQ = new Question(0, qt, a, b, c, d, correct);
+            Question newQ = new Question(0, currentTestId, qt, a, b, c, d, correct);
             questionDAO.addQuestion(newQ);
         } else {
             questionToEdit.setQuestionText(qt);

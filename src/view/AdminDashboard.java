@@ -1,10 +1,10 @@
 package view;
 
-import dao.QuestionDAO;
+import dao.TestDAO;
 import dao.ResultDAO;
 import dao.UserDAO;
 import model.ExamResult;
-import model.Question;
+import model.Test;
 import model.User;
 
 import javax.swing.*;
@@ -18,13 +18,13 @@ public class AdminDashboard extends JFrame {
     private User adminUser;
     private JTabbedPane tabbedPane;
 
-    private QuestionDAO questionDAO;
+    private TestDAO testDAO;
     private UserDAO userDAO;
     private ResultDAO resultDAO;
 
     // Table models
-    private DefaultTableModel questionsModel;
-    private JTable questionsTable;
+    private DefaultTableModel testsModel;
+    private JTable testsTable;
     
     private DefaultTableModel usersModel;
     private JTable usersTable;
@@ -34,7 +34,7 @@ public class AdminDashboard extends JFrame {
 
     public AdminDashboard(User adminUser) {
         this.adminUser = adminUser;
-        this.questionDAO = new QuestionDAO();
+        this.testDAO = new TestDAO();
         this.userDAO = new UserDAO();
         this.resultDAO = new ResultDAO();
 
@@ -46,7 +46,7 @@ public class AdminDashboard extends JFrame {
 
         initUI();
         
-        loadQuestions();
+        loadTests();
         loadUsers();
         loadResults();
     }
@@ -75,14 +75,14 @@ public class AdminDashboard extends JFrame {
         tabbedPane.setBackground(ThemeManager.PURE_WHITE);
         tabbedPane.setFocusable(false);
         
-        tabbedPane.addTab("Manage Questions", createQuestionsPanel());
+        tabbedPane.addTab("Manage Tests", createTestsPanel());
         tabbedPane.addTab("Manage Users", createUsersPanel());
         tabbedPane.addTab("Exam Results", createResultsPanel());
 
         add(tabbedPane, BorderLayout.CENTER);
     }
 
-    private JPanel createQuestionsPanel() {
+    private JPanel createTestsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(ThemeManager.CANVAS_GRAY);
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -90,74 +90,87 @@ public class AdminDashboard extends JFrame {
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         toolbar.setBackground(ThemeManager.CANVAS_GRAY);
         
-        JButton btnAdd = new JButton("Add Question");
+        JButton btnAdd = new JButton("Add Test");
         ThemeManager.stylePrimaryButton(btnAdd);
-        JButton btnEdit = new JButton("Edit Selected");
+        JButton btnEdit = new JButton("Edit Test");
         ThemeManager.styleSecondaryButton(btnEdit);
-        JButton btnDelete = new JButton("Delete Selected");
+        JButton btnDelete = new JButton("Delete Test");
         ThemeManager.styleSecondaryButton(btnDelete);
+        JButton btnManageQs = new JButton("Manage Questions");
+        ThemeManager.stylePrimaryButton(btnManageQs);
+        btnManageQs.setBackground(new Color(40, 167, 69));// green for distinction
+        btnManageQs.setPreferredSize(new Dimension(180, 40));
+        btnManageQs.setFont(ThemeManager.FONT_BODY.deriveFont(Font.BOLD, 14f));
         
         btnAdd.addActionListener(e -> {
-            QuestionFormDialog dialog = new QuestionFormDialog(this, null);
+            TestFormDialog dialog = new TestFormDialog(this, null);
             dialog.setVisible(true);
-            if (dialog.isSaved()) loadQuestions();
+            if (dialog.isSaved()) loadTests();
         });
 
         btnEdit.addActionListener(e -> {
-            int selectedRow = questionsTable.getSelectedRow();
+            int selectedRow = testsTable.getSelectedRow();
             if (selectedRow >= 0) {
-                int qId = (int) questionsModel.getValueAt(selectedRow, 7);
-                String text = (String) questionsModel.getValueAt(selectedRow, 1);
-                String a = (String) questionsModel.getValueAt(selectedRow, 2);
-                String b = (String) questionsModel.getValueAt(selectedRow, 3);
-                String c = (String) questionsModel.getValueAt(selectedRow, 4);
-                String d = (String) questionsModel.getValueAt(selectedRow, 5);
-                String correct = (String) questionsModel.getValueAt(selectedRow, 6);
+                int id = (int) testsModel.getValueAt(selectedRow, 0);
+                String title = (String) testsModel.getValueAt(selectedRow, 1);
+                int duration = (int) testsModel.getValueAt(selectedRow, 2);
 
-                Question q = new Question(qId, text, a, b, c, d, correct);
-                QuestionFormDialog dialog = new QuestionFormDialog(this, q);
+                Test pkg = new Test(id, title, duration);
+                TestFormDialog dialog = new TestFormDialog(this, pkg);
                 dialog.setVisible(true);
-                if (dialog.isSaved()) loadQuestions();
+                if (dialog.isSaved()) loadTests();
             } else {
-                JOptionPane.showMessageDialog(this, "Please select a question to edit.");
+                JOptionPane.showMessageDialog(this, "Please select a test to edit.");
             }
         });
 
         btnDelete.addActionListener(e -> {
-            int selectedRow = questionsTable.getSelectedRow();
+            int selectedRow = testsTable.getSelectedRow();
             if (selectedRow >= 0) {
-                int qId = (int) questionsModel.getValueAt(selectedRow, 7);
-                int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete this question?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
+                int id = (int) testsModel.getValueAt(selectedRow, 0);
+                int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete this test and all its questions?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
-                    questionDAO.deleteQuestion(qId);
-                    loadQuestions();
+                    testDAO.deleteTest(id);
+                    loadTests();
                 }
             } else {
-                JOptionPane.showMessageDialog(this, "Please select a question to delete.");
+                JOptionPane.showMessageDialog(this, "Please select a test to delete.");
+            }
+        });
+
+        btnManageQs.addActionListener(e -> {
+            int selectedRow = testsTable.getSelectedRow();
+            if (selectedRow >= 0) {
+                int id = (int) testsModel.getValueAt(selectedRow, 0);
+                String title = (String) testsModel.getValueAt(selectedRow, 1);
+                int duration = (int) testsModel.getValueAt(selectedRow, 2);
+
+                Test pkg = new Test(id, title, duration);
+                TestQuestionsDialog dialog = new TestQuestionsDialog(this, pkg);
+                dialog.setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(this, "Please select a test to manage its questions.");
             }
         });
 
         toolbar.add(btnAdd);
         toolbar.add(btnEdit);
         toolbar.add(btnDelete);
+        toolbar.add(btnManageQs);
         panel.add(toolbar, BorderLayout.NORTH);
 
-        String[] columnNames = {"Sr. No.", "Question", "Option A", "Option B", "Option C", "Option D", "Correct", "q_id"};
-        questionsModel = new DefaultTableModel(columnNames, 0) {
+        String[] columnNames = {"Test ID", "Title", "Duration (Mins)"};
+        testsModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
-        questionsTable = new JTable(questionsModel);
-        ThemeManager.styleTable(questionsTable);
+        testsTable = new JTable(testsModel);
+        ThemeManager.styleTable(testsTable);
         
-        questionsTable.getColumnModel().getColumn(0).setPreferredWidth(50);
-        questionsTable.getColumnModel().getColumn(1).setPreferredWidth(300);
-        // Hide the real q_id column
-        questionsTable.getColumnModel().getColumn(7).setMinWidth(0);
-        questionsTable.getColumnModel().getColumn(7).setMaxWidth(0);
-        questionsTable.getColumnModel().getColumn(7).setWidth(0);
+        testsTable.getColumnModel().getColumn(0).setPreferredWidth(80);
+        testsTable.getColumnModel().getColumn(0).setMaxWidth(120);
 
-        JScrollPane scrollPane = new JScrollPane(questionsTable);
+        JScrollPane scrollPane = new JScrollPane(testsTable);
         scrollPane.setBorder(BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1));
         panel.add(scrollPane, BorderLayout.CENTER);
         
@@ -229,7 +242,7 @@ public class AdminDashboard extends JFrame {
         toolbar.add(btnRefresh);
         panel.add(toolbar, BorderLayout.NORTH);
 
-        String[] columnNames = {"Result ID", "Student ID", "Student Name", "Score", "Total Questions", "Date"};
+        String[] columnNames = {"Result ID", "Student ID", "Student Name", "Test ID", "Test Name", "Score", "Total Qs", "Date"};
         resultsModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -244,13 +257,12 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    private void loadQuestions() {
-        questionsModel.setRowCount(0);
-        List<Question> list = questionDAO.getAllQuestions();
-        int srNo = 1;
-        for (Question q : list) {
-            questionsModel.addRow(new Object[]{
-                srNo++, q.getQuestionText(), q.getOptA(), q.getOptB(), q.getOptC(), q.getOptD(), q.getCorrectOption(), q.getqId()
+    private void loadTests() {
+        testsModel.setRowCount(0);
+        List<Test> list = testDAO.getAllTests();
+        for (Test p : list) {
+            testsModel.addRow(new Object[]{
+                p.getPackageId(), p.getTitle(), p.getDurationMinutes()
             });
         }
     }
@@ -270,7 +282,7 @@ public class AdminDashboard extends JFrame {
         List<ExamResult> list = resultDAO.getAllResults();
         for (ExamResult r : list) {
             resultsModel.addRow(new Object[]{
-                r.getResultId(), r.getUserId(), r.getStudentName(), r.getScore(), r.getTotalQuestions(), r.getExamDate()
+                r.getResultId(), r.getUserId(), r.getStudentName(), r.getPackageId(), r.getPackageName(), r.getScore(), r.getTotalQuestions(), r.getExamDate()
             });
         }
     }

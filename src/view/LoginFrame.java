@@ -13,30 +13,29 @@ public class LoginFrame extends JFrame {
     private JButton btnLogin;
     private JButton btnSignUp;
     private JLabel lblMessage;
-    
+
     private AuthController authController;
 
     public LoginFrame() {
         authController = new AuthController();
-        
+
         setTitle("Evaluation Engine - Login");
         setSize(1024, 768);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setBackground(ThemeManager.CANVAS_GRAY);
-        
+
         initUI();
     }
-    
+
     private void initUI() {
         setLayout(new GridBagLayout());
-        
+
         JPanel cardPanel = new JPanel(new GridBagLayout());
         cardPanel.setBackground(ThemeManager.PURE_WHITE);
         cardPanel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1),
-            new EmptyBorder(40, 50, 40, 50)
-        ));
+                BorderFactory.createLineBorder(ThemeManager.NEUTRAL_GRAY, 1),
+                new EmptyBorder(40, 50, 40, 50)));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -47,8 +46,10 @@ public class LoginFrame extends JFrame {
         lblTitle.setFont(ThemeManager.FONT_H1);
         lblTitle.setForeground(ThemeManager.INK_BLACK);
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         cardPanel.add(lblTitle, gbc);
 
@@ -56,26 +57,54 @@ public class LoginFrame extends JFrame {
         JLabel lblUsername = new JLabel("Username:");
         lblUsername.setFont(ThemeManager.FONT_BODY);
         lblUsername.setForeground(ThemeManager.SLATE_GRAY);
-        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.WEST;
         cardPanel.add(lblUsername, gbc);
 
         txtUsername = new JTextField();
         ThemeManager.styleTextField(txtUsername);
-        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.gridwidth = 2;
         cardPanel.add(txtUsername, gbc);
 
         // Password Label & Field
         JLabel lblPassword = new JLabel("Password:");
         lblPassword.setFont(ThemeManager.FONT_BODY);
         lblPassword.setForeground(ThemeManager.SLATE_GRAY);
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
         cardPanel.add(lblPassword, gbc);
 
         txtPassword = new JPasswordField();
         ThemeManager.styleTextField(txtPassword);
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
-        cardPanel.add(txtPassword, gbc);
+        
+        JPanel passwordPanel = new JPanel(new BorderLayout(5, 0));
+        passwordPanel.setBackground(ThemeManager.PURE_WHITE);
+        passwordPanel.add(txtPassword, BorderLayout.CENTER);
+        
+        char defaultEchoChar = txtPassword.getEchoChar();
+        JButton btnShowPassword = new JButton("Show");
+        ThemeManager.styleSecondaryButton(btnShowPassword);
+        btnShowPassword.setPreferredSize(new Dimension(80, 0));
+        btnShowPassword.addActionListener(e -> {
+            if ("Show".equals(btnShowPassword.getText())) {
+                txtPassword.setEchoChar((char) 0);
+                btnShowPassword.setText("Hide");
+            } else {
+                txtPassword.setEchoChar(defaultEchoChar);
+                btnShowPassword.setText("Show");
+            }
+        });
+        passwordPanel.add(btnShowPassword, BorderLayout.EAST);
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        cardPanel.add(passwordPanel, gbc);
 
         // Buttons Panel
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
@@ -89,19 +118,23 @@ public class LoginFrame extends JFrame {
         ThemeManager.styleSecondaryButton(btnSignUp);
         btnPanel.add(btnSignUp);
 
-        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.gridwidth = 2;
         gbc.insets = new Insets(25, 10, 10, 10);
         cardPanel.add(btnPanel, gbc);
-        
+
         // Message Label
         lblMessage = new JLabel("");
         lblMessage.setFont(ThemeManager.FONT_BODY);
         lblMessage.setForeground(ThemeManager.CRIMSON_RED);
         lblMessage.setHorizontalAlignment(SwingConstants.CENTER);
-        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
         gbc.insets = new Insets(10, 10, 10, 10);
         cardPanel.add(lblMessage, gbc);
-        
+
         btnLogin.addActionListener(this::handleLogin);
         btnSignUp.addActionListener(this::handleSignUp);
         getRootPane().setDefaultButton(btnLogin);
@@ -112,7 +145,7 @@ public class LoginFrame extends JFrame {
     private void handleSignUp(ActionEvent e) {
         String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
-        
+
         if (username.isEmpty() || password.isEmpty()) {
             lblMessage.setForeground(ThemeManager.CRIMSON_RED);
             lblMessage.setText("Please enter username and password to sign up.");
@@ -133,7 +166,7 @@ public class LoginFrame extends JFrame {
     private void handleLogin(ActionEvent e) {
         String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
-        
+
         if (username.isEmpty() || password.isEmpty()) {
             lblMessage.setForeground(ThemeManager.CRIMSON_RED);
             lblMessage.setText("Please enter username and password.");
@@ -145,7 +178,6 @@ public class LoginFrame extends JFrame {
         if (authenticatedUser != null) {
             lblMessage.setForeground(new Color(5, 150, 105));
             lblMessage.setText("Login Successful! Authenticating...");
-            
 
             if ("ADMIN".equalsIgnoreCase(authenticatedUser.getRole())) {
                 new AdminDashboard(authenticatedUser).setVisible(true);
@@ -154,7 +186,7 @@ public class LoginFrame extends JFrame {
                 new StudentDashboard(authenticatedUser).setVisible(true);
                 this.dispose();
             }
-            
+
         } else {
             lblMessage.setForeground(ThemeManager.CRIMSON_RED);
             lblMessage.setText("Invalid credentials. Try again.");
