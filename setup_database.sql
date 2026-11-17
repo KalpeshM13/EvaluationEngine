@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS Users (
     role           ENUM('ADMIN', 'STUDENT') NOT NULL
 );
 
+-- Insert a default Admin user (Credentials: admin / admin123)
+INSERT IGNORE INTO Users (username, password_hash, role) 
+VALUES ('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'ADMIN');
+
 -- 2. Tests Table
 CREATE TABLE IF NOT EXISTS Tests (
     test_id INT PRIMARY KEY AUTO_INCREMENT,
